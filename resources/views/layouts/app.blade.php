@@ -16,27 +16,35 @@
 </head>
 
 <body class="font-sans antialiased bg-slate-100 text-slate-900">
-<div class="min-h-screen bg-slate-100">
+<div class="flex min-h-screen flex-col bg-slate-100">
 
     @include('layouts.navigation')
 
     @isset($header)
         <header class="border-b border-slate-200 bg-white shadow-sm">
             <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="min-w-0">
-                        {{ $header }}
-                    </div>
-                </div>
+                {{ $header }}
             </div>
         </header>
     @endisset
 
-    <main class="py-6 sm:py-8">
+    <main class="flex-1 py-6 sm:py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {{ $slot }}
         </div>
     </main>
+
+    <footer class="border-t border-slate-200 bg-white px-4 py-4 text-center">
+        <p class="text-xs font-semibold text-slate-500">
+            Production System · Developed by
+            <a href="https://codecrafters.nu/"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="font-black text-slate-900 hover:text-blue-700">
+                CodeCrafters
+            </a>
+        </p>
+    </footer>
 
 </div>
 </body>

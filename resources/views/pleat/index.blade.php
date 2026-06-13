@@ -45,73 +45,92 @@
             </div>
         @endif
 
-        <section class="overflow-hidden rounded-2xl bg-slate-950 shadow-xl sm:rounded-3xl">
-            <div class="grid gap-6 p-5 sm:p-8 lg:grid-cols-2 lg:items-end">
-                <div>
-                    <div class="inline-flex rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-slate-300">
-                        Daily manufacturing report
+            <section class="overflow-hidden rounded-2xl bg-slate-950 shadow-xl sm:rounded-3xl">
+                <div class="grid gap-6 p-5 sm:p-8 lg:grid-cols-2 lg:items-start">
+                    <div>
+                        <div class="inline-flex rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-slate-300">
+                            Calculation method
+                        </div>
+
+                        <h1 class="mt-5 text-2xl font-black tracking-tight text-white sm:text-4xl">
+                            Pleated filter material calculation
+                        </h1>
+
+                        <p class="mt-4 max-w-4xl text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
+                            The system calculates material consumption from roll width, production quantity,
+                            filter size, pleat height and pleat step. Roll length is shown in linear meters,
+                            while used, useful and waste material are shown in square meters.
+                        </p>
+
+                        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <div class="rounded-2xl border border-white/10 bg-white/10 p-4">
+                                <div class="text-xs font-bold uppercase tracking-wide text-slate-400">
+                                    Step 1
+                                </div>
+                                <div class="mt-1 text-sm font-bold text-white">
+                                    Pleats = Length ÷ Step
+                                </div>
+                            </div>
+
+                            <div class="rounded-2xl border border-white/10 bg-white/10 p-4">
+                                <div class="text-xs font-bold uppercase tracking-wide text-slate-400">
+                                    Step 2
+                                </div>
+                                <div class="mt-1 text-sm font-bold text-white">
+                                    Material = Pleats × 2 × Height
+                                </div>
+                            </div>
+
+                            <div class="rounded-2xl border border-white/10 bg-white/10 p-4">
+                                <div class="text-xs font-bold uppercase tracking-wide text-slate-400">
+                                    Step 3
+                                </div>
+                                <div class="mt-1 text-sm font-bold text-white">
+                                    Waste = Used − Useful
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4">
+                            <div class="text-xs font-black uppercase tracking-widest text-slate-400">
+                                Full formula
+                            </div>
+
+                            <div class="mt-3 grid gap-2 text-sm font-semibold text-slate-200 sm:grid-cols-2">
+                                <div>Working Width = Roll Width − Margin</div>
+                                <div>Filters per Cut = floor(Working Width ÷ Filter Width)</div>
+                                <div>Cuts = ceil(Quantity ÷ Filters per Cut)</div>
+                                <div>Pleats = Filter Length ÷ Pleat Step</div>
+                                <div>Material per Filter = Pleats × 2 × Pleat Height</div>
+                                <div>Total Roll Length = Cuts × Material per Filter</div>
+                                <div>Used Material = Roll Width × Total Roll Length</div>
+                                <div>Useful Material = Quantity × Filter Width × Material per Filter</div>
+                                <div>Waste = Used Material − Useful Material</div>
+                                <div>Waste % = Waste ÷ Used Material × 100</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <h1 class="mt-5 text-2xl font-black tracking-tight text-white sm:text-4xl">
-                        Material calculation for pleated filter production
-                    </h1>
+                    <form method="GET"
+                          action="{{ route('pleat.index') }}"
+                          class="rounded-2xl border border-white/10 bg-white/10 p-4 shadow-lg sm:p-5">
+                        <label class="block text-sm font-bold text-slate-200">
+                            Production date
+                        </label>
 
-                    <p class="mt-4 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
-                        Select a production date, register produced batches and monitor roll length,
-                        material usage, useful area and waste percentage.
-                    </p>
+                        <input
+                            type="date"
+                            name="date"
+                            value="{{ $date }}"
+                            class="mt-2 w-full rounded-xl border-0 bg-white px-4 py-3 text-slate-950 shadow-sm focus:ring-4 focus:ring-blue-500/30"
+                        >
 
-                    <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div class="rounded-2xl border border-white/10 bg-white/10 p-4">
-                            <div class="text-xs font-bold uppercase tracking-wide text-slate-400">
-                                Focus
-                            </div>
-                            <div class="mt-1 text-sm font-bold text-white">
-                                Waste reduction
-                            </div>
-                        </div>
-
-                        <div class="rounded-2xl border border-white/10 bg-white/10 p-4">
-                            <div class="text-xs font-bold uppercase tracking-wide text-slate-400">
-                                Control
-                            </div>
-                            <div class="mt-1 text-sm font-bold text-white">
-                                Roll utilization
-                            </div>
-                        </div>
-
-                        <div class="rounded-2xl border border-white/10 bg-white/10 p-4">
-                            <div class="text-xs font-bold uppercase tracking-wide text-slate-400">
-                                Output
-                            </div>
-                            <div class="mt-1 text-sm font-bold text-white">
-                                Production log
-                            </div>
-                        </div>
-                    </div>
+                        <button class="mt-4 w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-lg transition hover:bg-blue-700">
+                            Load production day
+                        </button>
+                    </form>
                 </div>
-
-                <form method="GET"
-                      action="{{ route('pleat.index') }}"
-                      class="rounded-2xl border border-white/10 bg-white/10 p-4 shadow-lg sm:p-5">
-                    <label class="block text-sm font-bold text-slate-200">
-                        Production date
-                    </label>
-
-                    <input
-                        type="date"
-                        name="date"
-                        value="{{ $date }}"
-                        class="mt-2 w-full rounded-xl border-0 bg-white px-4 py-3 text-slate-950 shadow-sm focus:ring-4 focus:ring-blue-500/30"
-                    >
-
-                    <button class="mt-4 w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-lg transition hover:bg-blue-700">
-                        Load production day
-                    </button>
-                </form>
-            </div>
-        </section>
-
+            </section>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-4">
                 <div class="text-xs font-black uppercase tracking-widest text-blue-700">
