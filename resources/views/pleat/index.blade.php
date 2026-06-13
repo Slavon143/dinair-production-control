@@ -331,196 +331,75 @@
             </form>
         </section>
 
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:rounded-3xl">
-            <div class="border-b border-slate-200 bg-white px-5 py-5 sm:px-6">
-                <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <div class="text-xs font-black uppercase tracking-widest text-slate-400">
-                            Production history
+            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:rounded-3xl">
+                <div class="border-b border-slate-200 bg-white px-5 py-5 sm:px-6">
+                    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-widest text-blue-700">
+                                Production history
+                            </div>
+
+                            <h3 class="mt-1 text-xl font-black text-slate-950">
+                                Production records
+                            </h3>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Saved production calculations for {{ $date }}.
+                            </p>
                         </div>
 
-                        <h3 class="mt-1 text-xl font-black text-slate-950">
-                            Production records
-                        </h3>
-
-                        <p class="mt-1 text-sm text-slate-500">
-                            Saved calculations for {{ $date }}.
-                        </p>
+                        <div class="inline-flex w-fit rounded-full bg-slate-100 px-4 py-2 text-sm font-black text-slate-700">
+                            {{ $items->count() }} records
+                        </div>
                     </div>
 
-                    <div class="inline-flex w-fit rounded-full bg-slate-100 px-4 py-2 text-sm font-black text-slate-700">
-                        {{ $items->count() }} records
+                    <div class="mt-5 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+                        <div class="text-xs font-black uppercase tracking-wide text-blue-700">
+                            Column explanation
+                        </div>
+
+                        <div class="mt-3 grid gap-3 text-sm md:grid-cols-2 xl:grid-cols-4">
+                            <div>
+                                <div class="font-black text-slate-900">
+                                    Roll Consumed (m)
+                                </div>
+                                <div class="text-slate-600">
+                                    Linear meters unwound from the roll.
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="font-black text-slate-900">
+                                    Material Used (m²)
+                                </div>
+                                <div class="text-slate-600">
+                                    Total roll area consumed.
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="font-black text-slate-900">
+                                    Material In Filters (m²)
+                                </div>
+                                <div class="text-slate-600">
+                                    Material converted into finished filters.
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="font-black text-slate-900">
+                                    Material Waste (m²)
+                                </div>
+                                <div class="text-slate-600">
+                                    Material that did not become finished filters.
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {{-- Mobile records --}}
-            <div class="space-y-3 p-4 md:hidden">
-                @forelse ($items as $item)
-                    @php
-                        $wasteClass = $item->waste_percent > 10
-                            ? 'bg-red-100 text-red-800 ring-red-200'
-                            : 'bg-emerald-100 text-emerald-800 ring-emerald-200';
-                    @endphp
-
-                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <div class="truncate text-lg font-black text-slate-950">
-                                        {{ $item->material->name }}
-                                    </div>
-
-                                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-black text-slate-700">
-                            Roll {{ $item->rollWidth->width_mm }} mm
-                        </span>
-                                </div>
-
-                                <div class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-400">
-                                    Production batch
-                                </div>
-                            </div>
-
-                            <span class="shrink-0 rounded-full px-3 py-1 text-xs font-black ring-1 {{ $wasteClass }}">
-                    {{ number_format($item->waste_percent, 2, '.', ' ') }}%
-                </span>
-                        </div>
-
-                        <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Qty</div>
-                                <div class="font-black text-slate-950">
-                                    {{ $item->quantity }}
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Height</div>
-                                <div class="font-black text-slate-950">
-                                    {{ number_format($item->height_mm, 0) }} mm
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Width</div>
-                                <div class="font-black text-slate-950">
-                                    {{ number_format($item->filter_width_mm, 0) }} mm
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Length</div>
-                                <div class="font-black text-slate-950">
-                                    {{ number_format($item->filter_length_mm, 0) }} mm
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Step</div>
-                                <div class="font-black text-slate-950">
-                                    {{ number_format($item->pleat_step_mm, 2, '.', ' ') }} mm
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Per cut</div>
-                                <div class="font-black text-slate-950">
-                                    {{ $item->filters_per_cut }}
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Cuts</div>
-                                <div class="font-black text-slate-950">
-                                    {{ $item->cuts }}
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Empty</div>
-                                <div class="font-black text-slate-950">
-                                    {{ $item->empty_slots }}
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-blue-50 px-3 py-2">
-                                <div class="text-xs font-bold text-blue-700">Roll length</div>
-                                <div class="font-black text-blue-900">
-                                    {{ number_format($item->total_roll_length_m, 3, '.', ' ') }} m
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-slate-50 px-3 py-2">
-                                <div class="text-xs font-bold text-slate-400">Used</div>
-                                <div class="font-black text-slate-950">
-                                    {{ number_format($item->used_material_m2, 3, '.', ' ') }} m²
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-emerald-50 px-3 py-2">
-                                <div class="text-xs font-bold text-emerald-700">Useful</div>
-                                <div class="font-black text-emerald-800">
-                                    {{ number_format($item->useful_material_m2, 3, '.', ' ') }} m²
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-red-50 px-3 py-2">
-                                <div class="text-xs font-bold text-red-700">Waste</div>
-                                <div class="font-black text-red-800">
-                                    {{ number_format($item->waste_m2, 3, '.', ' ') }} m²
-                                </div>
-                            </div>
-                        </div>
-
-                        <form method="POST"
-                              action="{{ route('pleat.destroy', $item) }}"
-                              class="mt-3">
-                            @csrf
-                            @method('DELETE')
-
-                            <button
-                                class="w-full rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-black text-red-700 transition hover:bg-red-50"
-                                onclick="return confirm('Delete this production record?')">
-                                Delete record
-                            </button>
-                        </form>
-                    </article>
-                @empty
-                    <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
-                        <div class="text-lg font-black text-slate-900">
-                            No production records
-                        </div>
-
-                        <p class="mt-2 text-sm text-slate-500">
-                            There are no saved calculations for this production date yet.
-                        </p>
-                    </div>
-                @endforelse
-            </div>
-            <div class="hidden overflow-x-auto md:block">
-                <table class="min-w-full text-sm">
-                    <thead>
-                    <tr class="border-b border-slate-200 bg-slate-950 text-left text-xs font-black uppercase tracking-wide text-slate-300">
-                        <th class="px-4 py-4">Material</th>
-                        <th class="px-4 py-4">Roll</th>
-                        <th class="px-4 py-4">Qty</th>
-                        <th class="px-4 py-4">Height</th>
-                        <th class="px-4 py-4">Width</th>
-                        <th class="px-4 py-4">Length</th>
-                        <th class="px-4 py-4">Step</th>
-                        <th class="px-4 py-4">Per cut</th>
-                        <th class="px-4 py-4">Cuts</th>
-                        <th class="px-4 py-4">Empty</th>
-                        <th class="px-4 py-4">Roll length</th>
-                        <th class="px-4 py-4">Used</th>
-                        <th class="px-4 py-4">Useful</th>
-                        <th class="px-4 py-4">Waste</th>
-                        <th class="px-4 py-4">Waste %</th>
-                        <th class="px-4 py-4"></th>
-                    </tr>
-                    </thead>
-
-                    <tbody class="divide-y divide-slate-100 bg-white">
+                {{-- Mobile records --}}
+                <div class="space-y-3 p-4 md:hidden">
                     @forelse ($items as $item)
                         @php
                             $wasteClass = $item->waste_percent > 10
@@ -528,93 +407,306 @@
                                 : 'bg-emerald-100 text-emerald-800 ring-emerald-200';
                         @endphp
 
-                        <tr class="transition hover:bg-blue-50">
-                            <td class="whitespace-nowrap px-4 py-4 font-black text-slate-950">{{ $item->material->name }}</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-semibold text-slate-700">{{ $item->rollWidth->width_mm }} mm</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-black text-slate-950">{{ $item->quantity }}</td>
-                            <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ number_format($item->height_mm, 0) }} mm</td>
-                            <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ number_format($item->filter_width_mm, 0) }} mm</td>
-                            <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ number_format($item->filter_length_mm, 0) }} mm</td>
-                            <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ number_format($item->pleat_step_mm, 2, '.', ' ') }} mm</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-bold text-slate-800">{{ $item->filters_per_cut }}</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-bold text-slate-800">{{ $item->cuts }}</td>
-                            <td class="whitespace-nowrap px-4 py-4">{{ $item->empty_slots }}</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-bold text-slate-900">{{ number_format($item->total_roll_length_m, 3, '.', ' ') }} m</td>
-                            <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ number_format($item->used_material_m2, 3, '.', ' ') }} m²</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-black text-emerald-700">{{ number_format($item->useful_material_m2, 3, '.', ' ') }} m²</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-black text-red-700">{{ number_format($item->waste_m2, 3, '.', ' ') }} m²</td>
-                            <td class="whitespace-nowrap px-4 py-4">
-                                    <span class="inline-flex rounded-full px-3 py-1 text-xs font-black ring-1 {{ $wasteClass }}">
-                                        {{ number_format($item->waste_percent, 2, '.', ' ') }}%
-                                    </span>
-                            </td>
+                        <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <div class="truncate text-lg font-black text-slate-950">
+                                            {{ $item->material->name }}
+                                        </div>
 
-                            <td class="whitespace-nowrap px-4 py-4 text-right">
-                                <form method="POST" action="{{ route('pleat.destroy', $item) }}">
-                                    @csrf
-                                    @method('DELETE')
+                                        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-black text-slate-700">
+                                Roll {{ $item->rollWidth->width_mm }} mm
+                            </span>
+                                    </div>
 
-                                    <button class="rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-50"
-                                            onclick="return confirm('Delete this production record?')">
-                                        Delete
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
+                                    <div class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-400">
+                                        Production batch
+                                    </div>
+                                </div>
+
+                                <span class="shrink-0 rounded-full px-3 py-1 text-xs font-black ring-1 {{ $wasteClass }}">
+                        {{ number_format($item->waste_percent, 2, '.', ' ') }}% waste
+                    </span>
+                            </div>
+
+                            <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Quantity</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ $item->quantity }}
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Pleat Height</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ number_format($item->height_mm, 0) }} mm
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Filter Width</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ number_format($item->filter_width_mm, 0) }} mm
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Filter Length</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ number_format($item->filter_length_mm, 0) }} mm
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Pleat Step</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ number_format($item->pleat_step_mm, 2, '.', ' ') }} mm
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Filters / Cut</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ $item->filters_per_cut }}
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Cuts</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ $item->cuts }}
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Empty Slots</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ $item->empty_slots }}
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-blue-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-blue-700">Roll Consumed</div>
+                                    <div class="font-black text-blue-900">
+                                        {{ number_format($item->total_roll_length_m, 3, '.', ' ') }} m
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-slate-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-slate-400">Material Used</div>
+                                    <div class="font-black text-slate-950">
+                                        {{ number_format($item->used_material_m2, 3, '.', ' ') }} m²
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-emerald-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-emerald-700">Material In Filters</div>
+                                    <div class="font-black text-emerald-800">
+                                        {{ number_format($item->useful_material_m2, 3, '.', ' ') }} m²
+                                    </div>
+                                </div>
+
+                                <div class="rounded-xl bg-red-50 px-3 py-2">
+                                    <div class="text-xs font-bold text-red-700">Material Waste</div>
+                                    <div class="font-black text-red-800">
+                                        {{ number_format($item->waste_m2, 3, '.', ' ') }} m²
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form method="POST"
+                                  action="{{ route('pleat.destroy', $item) }}"
+                                  class="mt-3">
+                                @csrf
+                                @method('DELETE')
+
+                                <button
+                                    class="w-full rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-black text-red-700 transition hover:bg-red-50"
+                                    onclick="return confirm('Delete this production record?')">
+                                    Delete record
+                                </button>
+                            </form>
+                        </article>
                     @empty
-                        <tr>
-                            <td colspan="16" class="px-6 py-16 text-center">
-                                <div class="text-lg font-black text-slate-900">No production records</div>
-                                <p class="mt-2 text-sm text-slate-500">
-                                    There are no saved calculations for this production date yet.
-                                </p>
-                            </td>
-                        </tr>
+                        <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+                            <div class="text-lg font-black text-slate-900">
+                                No production records
+                            </div>
+
+                            <p class="mt-2 text-sm text-slate-500">
+                                There are no saved calculations for this production date yet.
+                            </p>
+                        </div>
                     @endforelse
-                    </tbody>
-                </table>
-            </div>
+                </div>
 
-            <div class="border-t border-slate-200 bg-slate-50 px-5 py-5 sm:px-6">
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
-                    <div>
-                        <div class="text-xs font-black uppercase tracking-wide text-slate-400">
-                            Total filtered records
-                        </div>
-                        <div class="mt-1 text-xl font-black text-slate-950">
-                            {{ $items->count() }}
-                        </div>
-                    </div>
+                {{-- Desktop table --}}
+                <div class="hidden overflow-x-auto md:block">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                        <tr class="border-b border-slate-200 bg-slate-950 text-left text-xs font-black uppercase tracking-wide text-slate-300">
+                            <th class="px-4 py-4">Material</th>
+                            <th class="px-4 py-4">Roll Width</th>
+                            <th class="px-4 py-4">Quantity</th>
+                            <th class="px-4 py-4">Pleat Height</th>
+                            <th class="px-4 py-4">Filter Width</th>
+                            <th class="px-4 py-4">Filter Length</th>
+                            <th class="px-4 py-4">Pleat Step</th>
+                            <th class="px-4 py-4">Filters / Cut</th>
+                            <th class="px-4 py-4">Cuts</th>
+                            <th class="px-4 py-4">Empty Slots</th>
+                            <th class="px-4 py-4">Roll Consumed (m)</th>
+                            <th class="px-4 py-4">Material Used (m²)</th>
+                            <th class="px-4 py-4">Material In Filters (m²)</th>
+                            <th class="px-4 py-4">Material Waste (m²)</th>
+                            <th class="px-4 py-4">Waste %</th>
+                            <th class="px-4 py-4"></th>
+                        </tr>
+                        </thead>
 
-                    <div>
-                        <div class="text-xs font-black uppercase tracking-wide text-slate-400">
-                            Total filters produced
-                        </div>
-                        <div class="mt-1 text-xl font-black text-slate-950">
-                            {{ $summary['quantity'] }}
-                        </div>
-                    </div>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                        @forelse ($items as $item)
+                            @php
+                                $wasteClass = $item->waste_percent > 10
+                                    ? 'bg-red-100 text-red-800 ring-red-200'
+                                    : 'bg-emerald-100 text-emerald-800 ring-emerald-200';
+                            @endphp
 
-                    <div>
-                        <div class="text-xs font-black uppercase tracking-wide text-slate-400">
-                            Total material used
-                        </div>
-                        <div class="mt-1 text-xl font-black text-blue-700">
-                            {{ number_format($summary['used_material_m2'], 3, '.', ' ') }} m²
-                        </div>
-                    </div>
+                            <tr class="transition hover:bg-blue-50">
+                                <td class="whitespace-nowrap px-4 py-4 font-black text-slate-950">
+                                    {{ $item->material->name }}
+                                </td>
 
-                    <div>
-                        <div class="text-xs font-black uppercase tracking-wide text-slate-400">
-                            Total waste
+                                <td class="whitespace-nowrap px-4 py-4 font-semibold text-slate-700">
+                                    {{ $item->rollWidth->width_mm }} mm
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 font-black text-slate-950">
+                                    {{ $item->quantity }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 text-slate-600">
+                                    {{ number_format($item->height_mm, 0) }} mm
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 text-slate-600">
+                                    {{ number_format($item->filter_width_mm, 0) }} mm
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 text-slate-600">
+                                    {{ number_format($item->filter_length_mm, 0) }} mm
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 text-slate-600">
+                                    {{ number_format($item->pleat_step_mm, 2, '.', ' ') }} mm
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 font-bold text-slate-800">
+                                    {{ $item->filters_per_cut }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 font-bold text-slate-800">
+                                    {{ $item->cuts }}
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4">
+                            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-black text-slate-700">
+                                {{ $item->empty_slots }}
+                            </span>
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 font-black text-blue-700">
+                                    {{ number_format($item->total_roll_length_m, 3, '.', ' ') }} m
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 font-bold text-slate-700">
+                                    {{ number_format($item->used_material_m2, 3, '.', ' ') }} m²
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 font-black text-emerald-700">
+                                    {{ number_format($item->useful_material_m2, 3, '.', ' ') }} m²
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 font-black text-red-700">
+                                    {{ number_format($item->waste_m2, 3, '.', ' ') }} m²
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4">
+                            <span class="inline-flex rounded-full px-3 py-1 text-xs font-black ring-1 {{ $wasteClass }}">
+                                {{ number_format($item->waste_percent, 2, '.', ' ') }}%
+                            </span>
+                                </td>
+
+                                <td class="whitespace-nowrap px-4 py-4 text-right">
+                                    <form method="POST" action="{{ route('pleat.destroy', $item) }}">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button class="rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-50"
+                                                onclick="return confirm('Delete this production record?')">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="16" class="px-6 py-16 text-center">
+                                    <div class="text-lg font-black text-slate-900">
+                                        No production records
+                                    </div>
+
+                                    <p class="mt-2 text-sm text-slate-500">
+                                        There are no saved calculations for this production date yet.
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="border-t border-slate-200 bg-slate-50 px-5 py-5 sm:px-6">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wide text-slate-400">
+                                Production Records
+                            </div>
+                            <div class="mt-1 text-xl font-black text-slate-950">
+                                {{ $items->count() }}
+                            </div>
                         </div>
-                        <div class="mt-1 text-xl font-black text-red-700">
-                            {{ number_format($summary['waste_m2'], 3, '.', ' ') }} m²
+
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wide text-slate-400">
+                                Filters Produced
+                            </div>
+                            <div class="mt-1 text-xl font-black text-slate-950">
+                                {{ $summary['quantity'] }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wide text-slate-400">
+                                Total Material Used
+                            </div>
+                            <div class="mt-1 text-xl font-black text-blue-700">
+                                {{ number_format($summary['used_material_m2'], 3, '.', ' ') }} m²
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wide text-slate-400">
+                                Total Material Waste
+                            </div>
+                            <div class="mt-1 text-xl font-black text-red-700">
+                                {{ number_format($summary['waste_m2'], 3, '.', ' ') }} m²
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
-
+            </section>
     </div>
 </x-app-layout>
