@@ -54,6 +54,22 @@ class PleatProductionController extends Controller
                 'used_material_m2' => $items->sum('used_material_m2'),
                 'useful_material_m2' => $items->sum('useful_material_m2'),
                 'waste_m2' => $items->sum('waste_m2'),
+
+                'useful_roll_length_m' => $items->sum(function ($item) {
+                    $rollWidthM = $item->rollWidth->width_mm / 1000;
+
+                    return $rollWidthM > 0
+                        ? $item->useful_material_m2 / $rollWidthM
+                        : 0;
+                }),
+
+                'waste_roll_length_m' => $items->sum(function ($item) {
+                    $rollWidthM = $item->rollWidth->width_mm / 1000;
+
+                    return $rollWidthM > 0
+                        ? $item->waste_m2 / $rollWidthM
+                        : 0;
+                }),
             ],
         ]);
     }
