@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Material;
 use App\Models\PleatProduction;
 use App\Models\PleatSetting;
+use App\Models\ProductionSetting;
 use App\Models\RollWidth;
 use App\Services\PleatCalculator;
 use Illuminate\Http\RedirectResponse;
@@ -15,11 +16,15 @@ class PleatProductionController extends Controller
 {
     public function index(Request $request): View
     {
+        $allTime = $request->boolean('all_time');
         $date = $request->input('date', now()->toDateString());
 
         $query = PleatProduction::query()
-            ->with(['material', 'rollWidth', 'user'])
-            ->whereDate('production_date', $date);
+            ->with(['material', 'rollWidth', 'user']);
+
+        if (! $allTime) {
+            $query->whereDate('production_date', $date);
+        }
 
         if ($request->filled('material_id')) {
             $query->where('material_id', $request->material_id);
@@ -37,12 +42,19 @@ class PleatProductionController extends Controller
 
         return view('pleat.index', [
             'date' => $date,
+            'allTime' => $allTime,
+            'entryDate' => $allTime ? now()->toDateString() : $date,
             'items' => $items,
             'materials' => Material::orderBy('name')->get(),
             'rollWidths' => RollWidth::orderBy('width_mm')->get(),
             'pleatSettings' => PleatSetting::orderBy('height_mm')->get(),
+            'calculationSettings' => [
+                'edge_margin_left_mm' => $this->setting('edge_margin_left_mm', 15),
+                'edge_margin_right_mm' => $this->setting('edge_margin_right_mm', 15),
+            ],
 
             'filters' => [
+                'all_time' => $allTime,
                 'material_id' => $request->input('material_id'),
                 'roll_width_id' => $request->input('roll_width_id'),
                 'height_mm' => $request->input('height_mm'),
@@ -50,6 +62,7 @@ class PleatProductionController extends Controller
 
             'summary' => [
                 'quantity' => $items->sum('quantity'),
+                'pleats' => $items->sum(fn ($item) => $item->quantity * $item->pleats_per_filter),
                 'total_roll_length_m' => $items->sum('total_roll_length_m'),
                 'used_material_m2' => $items->sum('used_material_m2'),
                 'useful_material_m2' => $items->sum('useful_material_m2'),
@@ -106,6 +119,12 @@ class PleatProductionController extends Controller
             ...$data,
             'user_id' => auth()->id(),
             'pleat_step_mm' => $calculated['pleat_step_mm'],
+            'pleats_per_filter' => $calculated['pleats_per_filter'],
+            'material_length_per_filter_m' => $calculated['material_length_per_filter_m'],
+            'edge_margin_left_mm' => $calculated['edge_margin_left_mm'],
+            'edge_margin_right_mm' => $calculated['edge_margin_right_mm'],
+            'glue_gap_mm' => $calculated['glue_gap_mm'],
+            'usable_width_mm' => $calculated['usable_width_mm'],
             'filters_per_cut' => $calculated['filters_per_cut'],
             'cuts' => $calculated['cuts'],
             'total_slots' => $calculated['total_slots'],
@@ -115,6 +134,10 @@ class PleatProductionController extends Controller
             'useful_material_m2' => $calculated['useful_material_m2'],
             'waste_m2' => $calculated['waste_m2'],
             'waste_percent' => $calculated['waste_percent'],
+            'edge_waste_m2' => $calculated['margin_waste_m2'],
+            'glue_gap_waste_m2' => $calculated['glue_gap_waste_m2'],
+            'free_width_waste_m2' => $calculated['free_usable_waste_m2'],
+            'empty_slot_waste_m2' => $calculated['empty_slot_waste_m2'],
         ]);
 
         return redirect()->route('pleat.index', ['date' => $data['production_date']]);
@@ -127,5 +150,14 @@ class PleatProductionController extends Controller
         $pleatProduction->delete();
 
         return redirect()->route('pleat.index', ['date' => $date]);
+    }
+
+    private function setting(string $key, float $default): float
+    {
+        $value = ProductionSetting::query()
+            ->where('key', $key)
+            ->value('value');
+
+        return $value === null ? $default : (float) $value;
     }
 }

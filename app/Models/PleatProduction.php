@@ -16,6 +16,12 @@ class PleatProduction extends Model
         'filter_width_mm',
         'filter_length_mm',
         'pleat_step_mm',
+        'pleats_per_filter',
+        'material_length_per_filter_m',
+        'edge_margin_left_mm',
+        'edge_margin_right_mm',
+        'glue_gap_mm',
+        'usable_width_mm',
         'filters_per_cut',
         'cuts',
         'total_slots',
@@ -25,6 +31,10 @@ class PleatProduction extends Model
         'useful_material_m2',
         'waste_m2',
         'waste_percent',
+        'edge_waste_m2',
+        'glue_gap_waste_m2',
+        'free_width_waste_m2',
+        'empty_slot_waste_m2',
     ];
 
     public function user()

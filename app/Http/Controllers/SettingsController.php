@@ -6,8 +6,8 @@ use App\Models\Material;
 use App\Models\PleatSetting;
 use App\Models\ProductionSetting;
 use App\Models\RollWidth;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -18,9 +18,8 @@ class SettingsController extends Controller
             'materials' => Material::orderBy('name')->get(),
             'rollWidths' => RollWidth::orderBy('width_mm')->get(),
             'pleatSettings' => PleatSetting::orderBy('height_mm')->get(),
-            'totalMarginMm' => ProductionSetting::query()
-                    ->where('key', 'total_margin_mm')
-                    ->value('value') ?? 30,
+            'edgeMarginLeftMm' => $this->setting('edge_margin_left_mm', 15),
+            'edgeMarginRightMm' => $this->setting('edge_margin_right_mm', 15),
         ]);
     }
 
@@ -32,14 +31,14 @@ class SettingsController extends Controller
 
         Material::create($data);
 
-        return back();
+        return back()->with('status', 'Material added.');
     }
 
     public function deleteMaterial(Material $material): RedirectResponse
     {
         $material->delete();
 
-        return back();
+        return back()->with('status', 'Material deleted.');
     }
 
     public function storeRollWidth(Request $request): RedirectResponse
@@ -50,14 +49,14 @@ class SettingsController extends Controller
 
         RollWidth::create($data);
 
-        return back();
+        return back()->with('status', 'Roll width added.');
     }
 
     public function deleteRollWidth(RollWidth $rollWidth): RedirectResponse
     {
         $rollWidth->delete();
 
-        return back();
+        return back()->with('status', 'Roll width deleted.');
     }
 
     public function storePleatSetting(Request $request): RedirectResponse
@@ -69,27 +68,39 @@ class SettingsController extends Controller
 
         PleatSetting::create($data);
 
-        return back();
+        return back()->with('status', 'Pleat setting added.');
     }
 
     public function deletePleatSetting(PleatSetting $pleatSetting): RedirectResponse
     {
         $pleatSetting->delete();
 
-        return back();
+        return back()->with('status', 'Pleat setting deleted.');
     }
 
     public function updateMargin(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'total_margin_mm' => ['required', 'numeric', 'min:0'],
+            'edge_margin_left_mm' => ['required', 'numeric', 'min:0'],
+            'edge_margin_right_mm' => ['required', 'numeric', 'min:0'],
         ]);
 
-        ProductionSetting::updateOrCreate(
-            ['key' => 'total_margin_mm'],
-            ['value' => $data['total_margin_mm']]
-        );
+        foreach ($data as $key => $value) {
+            ProductionSetting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value]
+            );
+        }
 
-        return back();
+        return back()->with('status', 'Edge margins updated.');
+    }
+
+    private function setting(string $key, float $default): float
+    {
+        $value = ProductionSetting::query()
+            ->where('key', $key)
+            ->value('value');
+
+        return $value === null ? $default : (float) $value;
     }
 }

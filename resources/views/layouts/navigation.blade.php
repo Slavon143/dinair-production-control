@@ -1,160 +1,97 @@
-<nav x-data="{ open: false }" class="border-b border-slate-800 bg-slate-950 text-white shadow-sm">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex h-16 items-center justify-between">
-
-            <div class="flex min-w-0 items-center">
-                <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3">
-                    <img
-                        src="{{ asset('icons/production-logo.svg') }}"
-                        alt="Production System"
-                        class="h-10 w-10 shrink-0 rounded-xl shadow-sm"
-                    >
-
-                    <div class="min-w-0">
-                        <div class="truncate text-sm font-black leading-tight text-white">
-                            Production System
-                        </div>
-
-                        <div class="truncate text-xs font-semibold text-slate-400">
-                            Material control
-                        </div>
-                    </div>
-                </a>
-
-                <div class="hidden items-center gap-2 sm:ms-8 sm:flex">
-                    <a href="{{ route('dashboard') }}"
-                       class="rounded-lg px-3 py-2 text-sm font-bold transition {{ request()->routeIs('dashboard') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                        Dashboard
-                    </a>
-
-                    <a href="{{ route('pleat.index') }}"
-                       class="rounded-lg px-3 py-2 text-sm font-bold transition {{ request()->routeIs('pleat.*') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                        Calculator
-                    </a>
-
-                    <a href="{{ route('settings.index') }}"
-                       class="rounded-lg px-3 py-2 text-sm font-bold transition {{ request()->routeIs('settings.*') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                        Settings
-                    </a>
-                </div>
-            </div>
-
-            <div class="hidden sm:flex sm:items-center">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-bold text-slate-200 transition hover:bg-white/10 hover:text-white focus:outline-none">
-                            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-xs font-black text-white">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                            </div>
-
-                            <div class="max-w-40 truncate text-left">
-                                {{ Auth::user()->name }}
-                            </div>
-
-                            <svg class="h-4 w-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            Profile
-                        </x-dropdown-link>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                             onclick="event.preventDefault(); this.closest('form').submit();">
-                                Log out
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
-
-            <div class="flex items-center sm:hidden">
-                <button
-                    @click="open = ! open"
-                    class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:bg-white/10 hover:text-white focus:outline-none"
-                    aria-label="Toggle navigation"
-                >
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path
-                            :class="{'hidden': open, 'inline-flex': ! open }"
-                            class="inline-flex"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16"
-                        />
-
-                        <path
-                            :class="{'hidden': ! open, 'inline-flex': open }"
-                            class="hidden"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12"
-                        />
-                    </svg>
-                </button>
-            </div>
+<div class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+    <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
+        <img src="{{ asset('icons/production-logo.svg') }}" alt="Dinair" class="h-9 w-9 rounded-lg">
+        <div>
+            <div class="text-sm font-semibold leading-tight text-slate-950">Dinair Production</div>
+            <div class="text-xs text-slate-500">Control panel</div>
         </div>
+    </a>
+
+    <button type="button"
+            @click="navigationOpen = true"
+            class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+            aria-label="Open navigation">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+    </button>
+</div>
+
+<div x-show="navigationOpen"
+     x-transition.opacity
+     @click="navigationOpen = false"
+     class="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+     style="display: none;"></div>
+
+<aside :class="navigationOpen ? 'translate-x-0' : '-translate-x-full'"
+       class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-800 bg-slate-950 text-slate-300 transition-transform duration-200 lg:translate-x-0">
+    <div class="flex h-20 items-center justify-between border-b border-white/10 px-5">
+        <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3">
+            <img src="{{ asset('icons/production-logo.svg') }}" alt="Dinair" class="h-10 w-10 rounded-lg">
+            <div class="min-w-0">
+                <div class="truncate text-sm font-semibold text-white">Dinair Production</div>
+                <div class="truncate text-xs text-slate-400">Control panel</div>
+            </div>
+        </a>
+
+        <button type="button" @click="navigationOpen = false" class="p-1 text-slate-400 lg:hidden" aria-label="Close navigation">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+        </button>
     </div>
 
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden border-t border-white/10 bg-slate-950 sm:hidden">
-        <div class="space-y-1 px-4 py-3">
-            <a href="{{ route('dashboard') }}"
-               class="block rounded-xl px-3 py-2 text-sm font-bold {{ request()->routeIs('dashboard') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                Dashboard
-            </a>
+    <nav class="flex-1 space-y-1 px-3 py-5">
+        <div class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Workspace</div>
 
-            <a href="{{ route('pleat.index') }}"
-               class="block rounded-xl px-3 py-2 text-sm font-bold {{ request()->routeIs('pleat.*') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                Calculator
-            </a>
+        <a href="{{ route('dashboard') }}"
+           @if(request()->routeIs('dashboard')) aria-current="page" @endif
+           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('dashboard') ? 'bg-blue-600 text-white' : 'hover:bg-white/5 hover:text-white' }}">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 13h6V4H4v9ZM14 20h6v-9h-6v9ZM4 20h6v-3H4v3ZM14 7h6V4h-6v3Z" />
+            </svg>
+            Dashboard
+        </a>
 
-            <a href="{{ route('settings.index') }}"
-               class="block rounded-xl px-3 py-2 text-sm font-bold {{ request()->routeIs('settings.*') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                Settings
-            </a>
-        </div>
+        <a href="{{ route('pleat.index') }}"
+           @if(request()->routeIs('pleat.*')) aria-current="page" @endif
+           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('pleat.*') ? 'bg-blue-600 text-white' : 'hover:bg-white/5 hover:text-white' }}">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 19V5M4 19h16M8 16v-5M12 16V7M16 16V9" />
+            </svg>
+            Production
+        </a>
 
-        <div class="border-t border-white/10 px-4 py-4">
-            <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                </div>
+        <a href="{{ route('settings.index') }}"
+           @if(request()->routeIs('settings.*')) aria-current="page" @endif
+           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('settings.*') ? 'bg-blue-600 text-white' : 'hover:bg-white/5 hover:text-white' }}">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.6-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z" />
+            </svg>
+            Settings
+        </a>
+    </nav>
 
-                <div class="min-w-0">
-                    <div class="truncate text-sm font-black text-white">
-                        {{ Auth::user()->name }}
-                    </div>
-
-                    <div class="truncate text-xs font-semibold text-slate-400">
-                        {{ Auth::user()->email }}
-                    </div>
-                </div>
+    <div class="border-t border-white/10 p-3">
+        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-white/5">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-sm font-semibold text-white">
+                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
             </div>
-
-            <div class="mt-4 grid grid-cols-2 gap-2">
-                <a href="{{ route('profile.edit') }}"
-                   class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center text-sm font-bold text-slate-300 hover:bg-white/10 hover:text-white">
-                    Profile
-                </a>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="w-full rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-sm font-bold text-red-300 hover:bg-red-500/20">
-                        Log out
-                    </button>
-                </form>
+            <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-medium text-white">{{ Auth::user()->name }}</div>
+                <div class="truncate text-xs text-slate-500">{{ Auth::user()->email }}</div>
             </div>
-        </div>
+        </a>
+
+        <form method="POST" action="{{ route('logout') }}" class="mt-1">
+            @csrf
+            <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 hover:bg-white/5 hover:text-white">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M10 17l5-5-5-5M15 12H3M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+                </svg>
+                Log out
+            </button>
+        </form>
     </div>
-</nav>
+</aside>

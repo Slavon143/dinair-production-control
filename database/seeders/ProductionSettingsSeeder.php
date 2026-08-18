@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Material;
 use App\Models\PleatSetting;
+use App\Models\ProductionSetting;
 use App\Models\RollWidth;
 use Illuminate\Database\Seeder;
 
@@ -28,5 +29,15 @@ class ProductionSettingsSeeder extends Seeder
             ['height_mm' => 22],
             ['step_mm' => 3.5]
         );
+
+        foreach ([
+            'edge_margin_left_mm' => 15,
+            'edge_margin_right_mm' => 15,
+        ] as $key => $value) {
+            ProductionSetting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value]
+            );
+        }
     }
 }

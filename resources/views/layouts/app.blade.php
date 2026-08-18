@@ -15,37 +15,25 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased bg-slate-100 text-slate-900">
-<div class="flex min-h-screen flex-col bg-slate-100">
-
+<body class="bg-slate-50 font-sans text-slate-900 antialiased">
+<div x-data="{ navigationOpen: false }" class="min-h-screen bg-slate-50">
     @include('layouts.navigation')
 
-    @isset($header)
-        <header class="border-b border-slate-200 bg-white shadow-sm">
-            <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-                {{ $header }}
+    <div class="lg:pl-64">
+        @isset($header)
+            <header class="border-b border-slate-200 bg-white">
+                <div class="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
+                    {{ $header }}
+                </div>
+            </header>
+        @endisset
+
+        <main class="py-6 lg:py-8">
+            <div class="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
+                {{ $slot }}
             </div>
-        </header>
-    @endisset
-
-    <main class="flex-1 py-6 sm:py-8">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {{ $slot }}
-        </div>
-    </main>
-
-    <footer class="border-t border-slate-200 bg-white px-4 py-4 text-center">
-        <p class="text-xs font-semibold text-slate-500">
-            Production System · Developed by
-            <a href="https://codecrafters.nu/"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="font-black text-slate-900 hover:text-blue-700">
-                CodeCrafters
-            </a>
-        </p>
-    </footer>
-
+        </main>
+    </div>
 </div>
 </body>
 </html>
