@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Material;
 use App\Models\PleatProduction;
 use App\Models\PleatSetting;
-use App\Models\ProductionSetting;
 use App\Models\RollWidth;
 use App\Services\PleatCalculator;
 use Illuminate\Http\RedirectResponse;
@@ -48,11 +47,6 @@ class PleatProductionController extends Controller
             'materials' => Material::orderBy('name')->get(),
             'rollWidths' => RollWidth::orderBy('width_mm')->get(),
             'pleatSettings' => PleatSetting::orderBy('height_mm')->get(),
-            'calculationSettings' => [
-                'edge_margin_left_mm' => $this->setting('edge_margin_left_mm', 15),
-                'edge_margin_right_mm' => $this->setting('edge_margin_right_mm', 15),
-            ],
-
             'filters' => [
                 'all_time' => $allTime,
                 'material_id' => $request->input('material_id'),
@@ -97,7 +91,10 @@ class PleatProductionController extends Controller
             'height_mm' => ['required', 'numeric', 'min:1', 'exists:pleat_settings,height_mm'],
             'filter_width_mm' => ['required', 'numeric', 'min:1'],
             'filter_length_mm' => ['required', 'numeric', 'min:1'],
+            'machine_starts' => ['sometimes', 'integer', 'min:0'],
         ]);
+
+        $data['machine_starts'] = (int) ($data['machine_starts'] ?? 1);
 
         $rollWidth = RollWidth::findOrFail($data['roll_width_id']);
 
@@ -108,6 +105,7 @@ class PleatProductionController extends Controller
                 filterWidthMm: (float) $data['filter_width_mm'],
                 filterLengthMm: (float) $data['filter_length_mm'],
                 rollWidthMm: (float) $rollWidth->width_mm,
+                machineStarts: $data['machine_starts'],
             );
         } catch (\InvalidArgumentException $e) {
             return back()
@@ -126,6 +124,7 @@ class PleatProductionController extends Controller
             'glue_gap_mm' => $calculated['glue_gap_mm'],
             'usable_width_mm' => $calculated['usable_width_mm'],
             'filters_per_cut' => $calculated['filters_per_cut'],
+            'startup_rejects' => $calculated['startup_rejects'],
             'cuts' => $calculated['cuts'],
             'total_slots' => $calculated['total_slots'],
             'empty_slots' => $calculated['empty_slots'],
@@ -138,6 +137,7 @@ class PleatProductionController extends Controller
             'glue_gap_waste_m2' => $calculated['glue_gap_waste_m2'],
             'free_width_waste_m2' => $calculated['free_usable_waste_m2'],
             'empty_slot_waste_m2' => $calculated['empty_slot_waste_m2'],
+            'startup_reject_waste_m2' => $calculated['startup_reject_waste_m2'],
         ]);
 
         return redirect()->route('pleat.index', ['date' => $data['production_date']]);
@@ -152,12 +152,4 @@ class PleatProductionController extends Controller
         return redirect()->route('pleat.index', ['date' => $date]);
     }
 
-    private function setting(string $key, float $default): float
-    {
-        $value = ProductionSetting::query()
-            ->where('key', $key)
-            ->value('value');
-
-        return $value === null ? $default : (float) $value;
-    }
 }

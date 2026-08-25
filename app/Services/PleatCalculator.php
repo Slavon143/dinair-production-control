@@ -16,6 +16,7 @@ class PleatCalculator
         float $rollWidthMm,
         ?float $edgeMarginLeftMm = null,
         ?float $edgeMarginRightMm = null,
+        int $machineStarts = 0,
     ): array {
         if ($quantity < 1 || $heightMm <= 0 || $filterWidthMm <= 0 || $filterLengthMm <= 0 || $rollWidthMm <= 0) {
             throw new InvalidArgumentException('Все размеры и количество должны быть больше нуля.');
@@ -38,6 +39,10 @@ class PleatCalculator
             throw new InvalidArgumentException('Боковые отступы не могут быть отрицательными.');
         }
 
+        if ($machineStarts < 0) {
+            throw new InvalidArgumentException('Количество запусков машины не может быть отрицательным.');
+        }
+
         $totalMarginMm = $edgeMarginLeftMm + $edgeMarginRightMm;
         $usableWidthMm = $rollWidthMm - $totalMarginMm;
 
@@ -55,10 +60,14 @@ class PleatCalculator
             throw new InvalidArgumentException('Фильтр не помещается в рулон.');
         }
 
-        $cuts = (int) ceil($quantity / $filtersPerCut);
+        // Each machine start or restart produces one rejected filter.
+        // Quantity always represents accepted filters only.
+        $startupRejects = $machineStarts;
+        $requiredSlots = $quantity + $startupRejects;
+        $cuts = (int) ceil($requiredSlots / $filtersPerCut);
 
         $totalSlots = $cuts * $filtersPerCut;
-        $emptySlots = $totalSlots - $quantity;
+        $emptySlots = $totalSlots - $requiredSlots;
 
         // Производить дробную складку невозможно, поэтому количество округляется вверх.
         $pleatsPerFilter = (int) ceil($filterLengthMm / $pleatStepMm);
@@ -84,6 +93,7 @@ class PleatCalculator
         $freeUsableWasteMm2 = $freeUsableWidthPerCut * $totalRollLengthMm;
 
         $emptySlotWasteMm2 = $emptySlots * $filterWidthMm * $materialLengthPerFilterMm;
+        $startupRejectWasteMm2 = $startupRejects * $filterWidthMm * $materialLengthPerFilterMm;
 
         return [
             'edge_margin_left_mm' => $edgeMarginLeftMm,
@@ -100,6 +110,8 @@ class PleatCalculator
             'material_length_per_filter_m' => $materialLengthPerFilterMm / 1000,
 
             'filters_per_cut' => $filtersPerCut,
+            'machine_starts' => $machineStarts,
+            'startup_rejects' => $startupRejects,
             'cuts' => $cuts,
             'total_slots' => $totalSlots,
             'empty_slots' => $emptySlots,
@@ -112,6 +124,7 @@ class PleatCalculator
             'glue_gap_waste_m2' => 0,
             'free_usable_waste_m2' => $freeUsableWasteMm2 / 1_000_000,
             'empty_slot_waste_m2' => $emptySlotWasteMm2 / 1_000_000,
+            'startup_reject_waste_m2' => $startupRejectWasteMm2 / 1_000_000,
 
             'waste_m2' => $wasteMm2 / 1_000_000,
             'waste_percent' => ($wasteMm2 / $usedMaterialMm2) * 100,

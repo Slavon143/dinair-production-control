@@ -22,13 +22,13 @@
     <div class="lg:pl-64">
         @isset($header)
             <header class="border-b border-slate-200 bg-white">
-                <div class="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-[1600px] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
                     {{ $header }}
                 </div>
             </header>
         @endisset
 
-        <main class="py-6 lg:py-8">
+        <main class="py-4 sm:py-6 lg:py-8">
             <div class="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
                 {{ $slot }}
             </div>

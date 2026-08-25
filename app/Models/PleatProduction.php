@@ -12,6 +12,8 @@ class PleatProduction extends Model
         'roll_width_id',
         'production_date',
         'quantity',
+        'machine_starts',
+        'startup_rejects',
         'height_mm',
         'filter_width_mm',
         'filter_length_mm',
@@ -35,6 +37,7 @@ class PleatProduction extends Model
         'glue_gap_waste_m2',
         'free_width_waste_m2',
         'empty_slot_waste_m2',
+        'startup_reject_waste_m2',
     ];
 
     public function user()

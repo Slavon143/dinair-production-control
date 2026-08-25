@@ -40,7 +40,46 @@ it('calculates whole pleats, cutting capacity, material and waste precisely', fu
     $wasteBreakdown = $result['margin_waste_m2']
         + $result['glue_gap_waste_m2']
         + $result['free_usable_waste_m2']
-        + $result['empty_slot_waste_m2'];
+        + $result['empty_slot_waste_m2']
+        + $result['startup_reject_waste_m2'];
+
+    $this->assertEqualsWithDelta($result['waste_m2'], $wasteBreakdown, 0.000001);
+});
+
+it('counts one rejected filter for every machine start', function () {
+    $result = app(PleatCalculator::class)->calculate(
+        quantity: 137,
+        heightMm: 45,
+        filterWidthMm: 220,
+        filterLengthMm: 426,
+        rollWidthMm: 606,
+        edgeMarginLeftMm: 15,
+        edgeMarginRightMm: 15,
+        machineStarts: 1,
+    );
+
+    expect($result)
+        ->filters_per_cut->toBe(2)
+        ->machine_starts->toBe(1)
+        ->startup_rejects->toBe(1)
+        ->cuts->toBe(69)
+        ->total_slots->toBe(138)
+        ->empty_slots->toBe(0);
+
+    $expectedStartupWasteM2 = 220
+        * ($result['material_length_per_filter_m'] * 1000)
+        / 1_000_000;
+
+    $this->assertEqualsWithDelta(
+        $expectedStartupWasteM2,
+        $result['startup_reject_waste_m2'],
+        0.000001
+    );
+
+    $wasteBreakdown = $result['margin_waste_m2']
+        + $result['free_usable_waste_m2']
+        + $result['empty_slot_waste_m2']
+        + $result['startup_reject_waste_m2'];
 
     $this->assertEqualsWithDelta($result['waste_m2'], $wasteBreakdown, 0.000001);
 });
