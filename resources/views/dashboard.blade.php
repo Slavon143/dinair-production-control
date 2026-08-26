@@ -48,20 +48,21 @@
         </section>
 
         <section x-data="{ open: window.matchMedia('(min-width: 640px)').matches }"
-                 @resize.window="open = window.matchMedia('(min-width: 640px)').matches"
                  class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
-                <button type="button" @click="if (window.innerWidth < 640) open = ! open" class="flex min-w-0 items-center gap-3 text-left">
+                <div class="flex min-w-0 items-center gap-2">
                     <div class="min-w-0">
                     <h2 class="font-semibold text-slate-950">Material trend</h2>
                     <p class="mt-0.5 truncate text-xs text-slate-500 sm:text-sm">
                         {{ $productionTrendStart }} — {{ $productionTrendEnd }}
                     </p>
                     </div>
-                    <svg class="h-5 w-5 shrink-0 text-slate-400 transition sm:hidden" :class="open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
-                </button>
+                    <button type="button" @click="open = ! open" :aria-expanded="open" aria-label="Toggle material trend" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 sm:hidden">
+                        <svg class="h-5 w-5 transition" :class="open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+                </div>
 
                 <form method="GET" action="{{ route('dashboard') }}" class="shrink-0">
                     <label for="trend-range" class="sr-only">Chart period</label>

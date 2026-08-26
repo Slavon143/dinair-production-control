@@ -19,17 +19,18 @@
         @endif
 
         <section x-data="{ open: window.matchMedia('(min-width: 768px)').matches }"
-                 @resize.window="open = window.matchMedia('(min-width: 768px)').matches"
                  class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <button type="button" @click="open = ! open" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left md:hidden">
+            <div class="flex w-full items-center justify-between gap-3 px-4 py-3 md:hidden">
                 <div>
                     <div class="text-sm font-semibold text-slate-950">Filters</div>
                     <div class="mt-0.5 text-xs text-slate-500">{{ $allTime ? 'All time' : $date }}</div>
                 </div>
-                <svg class="h-5 w-5 shrink-0 text-slate-400 transition" :class="open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m6 9 6 6 6-6" />
-                </svg>
-            </button>
+                <button type="button" @click="open = ! open" :aria-expanded="open" aria-label="Toggle filters" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+                    <svg class="h-5 w-5 transition" :class="open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+            </div>
 
             <form x-show="open" x-cloak method="GET" action="{{ route('pleat.index') }}" class="grid gap-3 border-t border-slate-200 p-3 md:grid-cols-2 md:border-t-0 md:p-4 xl:grid-cols-[260px_1fr_1fr_1fr_auto] xl:items-end">
                 <div x-data="{ allTime: {{ $allTime ? 'true' : 'false' }} }">
@@ -105,17 +106,18 @@
         <div class="grid items-start gap-4 sm:gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
             <section id="new-production"
                      x-data="{ open: @js($errors->any()) || window.matchMedia('(min-width: 1280px)').matches }"
-                     @resize.window="open = @js($errors->any()) || window.matchMedia('(min-width: 1280px)').matches"
                      class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:sticky xl:top-6">
-                <button type="button" @click="open = ! open" class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left sm:px-5 sm:py-4">
+                <div class="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
                     <div>
                         <h2 class="font-semibold text-slate-950">New production entry</h2>
                         <p class="mt-0.5 text-xs text-slate-500 sm:mt-1 sm:text-sm">Production date: {{ $entryDate }}</p>
                     </div>
-                    <svg class="h-5 w-5 shrink-0 text-slate-400 transition" :class="open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
-                </button>
+                    <button type="button" @click="open = ! open" :aria-expanded="open" aria-label="Toggle production form" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+                        <svg class="h-5 w-5 transition" :class="open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+                </div>
 
                 <form x-show="open" x-cloak method="POST" action="{{ route('pleat.store') }}" class="space-y-4 border-t border-slate-200 p-4 sm:p-5">
                     @csrf
